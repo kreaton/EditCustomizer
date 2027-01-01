@@ -30,7 +30,7 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 ## Use
 
 1. Choose the default program, or keep Windows Notepad.
-2. Add programs for certain file types, such as `md` or `json, csv`. The longest match wins: `d.ts` before `ts`.
+2. Add programs for certain file types, such as `md` or `json, csv`. Pick them from the list of installed programs, or use **Browse…** for one that isn't in the Start menu. The longest match wins: `d.ts` before `ts`.
 3. Click **Turn on**. Windows asks for administrator rights.
 
 Changes are saved at once and used from the next time Notepad is started. **Try it** shows which program a file name leads to.

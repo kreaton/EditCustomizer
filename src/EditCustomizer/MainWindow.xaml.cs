@@ -1,8 +1,6 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Input;
-using Microsoft.Win32;
 
 namespace EditCustomizer;
 
@@ -73,23 +71,9 @@ public partial class MainWindow : Window
 
     private static ProgramModel ModelOf(object sender) => (ProgramModel)((FrameworkElement)sender).DataContext;
 
-    /// <summary>Starts in the Start menu, where every installed program has a shortcut; the dialog returns the program behind it.</summary>
     private string? AskForProgram(string? current)
     {
-        var mine = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
-        var everyone = Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms);
-        var dialog = new OpenFileDialog
-        {
-            Title = "Choose a program",
-            Filter = "Programs|*.exe;*.lnk",
-            DereferenceLinks = true,
-            InitialDirectory = Path.GetDirectoryName(current) is { } folder && Directory.Exists(folder) ? folder : mine,
-        };
-        foreach (var place in new[] { mine, everyone, Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) })
-            dialog.CustomPlaces.Add(new FileDialogCustomPlace(place));
-        if (dialog.ShowDialog(this) != true) return null;
-        if (Path.GetExtension(dialog.FileName).Equals(".exe", StringComparison.OrdinalIgnoreCase)) return dialog.FileName;
-        MessageBox.Show(this, "That shortcut doesn't lead to a program file. Choose the program's .exe file instead.", Title, MessageBoxButton.OK, MessageBoxImage.Information);
-        return null;
+        var picker = new ProgramPicker(current) { Owner = this };
+        return picker.ShowDialog() == true ? picker.Chosen : null;
     }
 }
