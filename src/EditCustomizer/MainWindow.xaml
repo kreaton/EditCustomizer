@@ -1,0 +1,164 @@
+<Window x:Class="EditCustomizer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Edit Customizer" Icon="/Assets/app.ico" Width="820" Height="720" MinWidth="620" MinHeight="420"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style x:Key="Heading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,16,0,8" />
+        </Style>
+        <Style x:Key="Quiet" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="Warning" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Icon, name and path of a program -->
+        <DataTemplate x:Key="ProgramName">
+            <DockPanel>
+                <Image Source="{Binding Icon}" Width="32" Height="32" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Location}" ToolTip="{Binding Location}" FontSize="12" TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </DockPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Shown when a newer version has been downloaded -->
+        <Border x:Name="UpdateNotice" DockPanel.Dock="Top" Background="#4338CA" Padding="24,6" Visibility="Collapsed">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Later" Foreground="White" Click="OnUpdateLater"
+                        ToolTip="Hide this. The new version installs when you close the app." />
+                <Button DockPanel.Dock="Right" Content="Restart now" Foreground="White" Margin="8,0" Click="OnUpdateNow" />
+                <TextBlock x:Name="UpdateText" Foreground="White" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </Border>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="24,20" MaxWidth="900">
+
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0" IsEnabled="{Binding IsIdle}">
+                        <Button Content="_Update" Click="OnTurnOn" Margin="0,0,8,0" Visibility="{Binding CanUpdate, Converter={StaticResource Visible}}" />
+                        <Button Click="OnSwitch">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Setter Property="Content" Value="_Turn off" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsOn}" Value="False">
+                                            <Setter Property="Content" Value="_Turn on" />
+                                            <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StateTitle}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding StateDetails}" Style="{StaticResource Quiet}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="Default program" Style="{StaticResource Heading}" />
+            <Border Style="{StaticResource Card}" DataContext="{Binding Default}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <Button Content="_Choose…" Click="OnChoose" />
+                            <Button Content="Use Windows _Notepad" Click="OnUseNotepad" Margin="8,0,0,0" />
+                        </StackPanel>
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProgramName}" Focusable="False" />
+                    </DockPanel>
+                    <StackPanel Margin="0,12,0,0">
+                        <Label Content="Extra arguments (optional)" Target="{Binding ElementName=DefaultArguments}" Padding="0,0,0,4" />
+                        <TextBox x:Name="DefaultArguments" AutomationProperties.Name="Extra arguments for the default program" Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Warning}" Style="{StaticResource Warning}" />
+                </StackPanel>
+            </Border>
+
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="_Add program…" Click="OnAdd" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                <TextBlock Text="Programs for certain file types" Style="{StaticResource Heading}" VerticalAlignment="Bottom" />
+            </DockPanel>
+            <TextBlock Text="No programs added yet. Every file opens in the default program." Style="{StaticResource Quiet}" Margin="0,0,0,8"
+                       Visibility="{Binding HasNoPrograms, Converter={StaticResource Visible}}" />
+            <ItemsControl ItemsSource="{Binding Programs}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                        <Button Content="Choose…" Click="OnChoose" />
+                                        <Button Content="Remove" Click="OnRemove" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProgramName}" Focusable="False" />
+                                </DockPanel>
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <Label Content="File types, such as: md, txt, json" Target="{Binding ElementName=Extensions}" Padding="0,0,0,4" />
+                                        <TextBox x:Name="Extensions" AutomationProperties.Name="File types" Text="{Binding Extensions, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <Label Content="Extra arguments (optional)" Target="{Binding ElementName=Arguments}" Padding="0,0,0,4" />
+                                        <TextBox x:Name="Arguments" AutomationProperties.Name="Extra arguments" Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{Binding Warning}" Style="{StaticResource Warning}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="The file comes after the extra arguments. To put it somewhere else, write {file} in that place." Style="{StaticResource Quiet}" />
+
+            <TextBlock Text="Options" Style="{StaticResource Heading}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <CheckBox IsChecked="{Binding WaitForEditor}" Content="_Wait until the program closes" />
+                    <TextBlock Style="{StaticResource Quiet}" Margin="0,4,0,0"
+                               Text="Some programs, such as git, open Notepad and continue when you close it. Leave this on unless it causes trouble." />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Try it" Style="{StaticResource Heading}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Label Content="Type a _file name to see which program opens it" Target="{Binding ElementName=TryBox}" Padding="0,0,0,4" />
+                    <TextBox x:Name="TryBox" AutomationProperties.Name="File name to try" Text="{Binding TryName, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="{Binding TryResult}" FontWeight="SemiBold" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Border>
+            <Button Content="A_bout" ToolTip="F1" Click="OnAbout" HorizontalAlignment="Right" Margin="0,8,0,0" />
+        </StackPanel>
+    </ScrollViewer>
+    </DockPanel>
+</Window>

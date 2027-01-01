@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>EditCustomizer</RootNamespace>
+    <AssemblyName>EditCustomizer</AssemblyName>
+    <Product>Edit Customizer</Product>
+    <AssemblyTitle>Edit Customizer</AssemblyTitle>
+    <Description>Replaces Notepad with the programs you choose, by file type.</Description>
+    <!-- The version is set in Directory.Build.props. -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Velopack's Program.Main replaces the generated WPF entry point -->
+    <StartupObject>EditCustomizer.Program</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EditCustomizer.Core\EditCustomizer.Core.csproj" />
+    <!-- Only built and restored along with the app; PublishLauncher below puts the finished file next to it. -->
+    <ProjectReference Include="..\EditCustomizer.Launcher\EditCustomizer.Launcher.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;PublishDir" />
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\bmc-button.png" />
+    <None Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Keep in step with the vpk version in .github/workflows/release.yml -->
+    <PackageReference Include="Velopack" Version="1.3.39-g8d2844f" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <LauncherProject>$(MSBuildThisFileDirectory)..\EditCustomizer.Launcher\EditCustomizer.Launcher.csproj</LauncherProject>
+    <LauncherPublishDir>$(MSBuildThisFileDirectory)obj\launcher\$(Configuration)\</LauncherPublishDir>
+  </PropertyGroup>
+
+  <Target Name="PublishLauncher" AfterTargets="Build" BeforeTargets="ComputeResolvedFilesToPublishList">
+    <MSBuild Projects="$(LauncherProject)" Targets="Publish" Properties="Configuration=$(Configuration);PublishDir=$(LauncherPublishDir)" RemoveProperties="RuntimeIdentifier;SelfContained" />
+    <Copy SourceFiles="$(LauncherPublishDir)EditCustomizerLauncher.exe" DestinationFolder="$(OutDir)launcher" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(LauncherPublishDir)EditCustomizerLauncher.exe" RelativePath="launcher\EditCustomizerLauncher.exe" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+</Project>

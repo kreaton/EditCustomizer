@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EditCustomizer.Core/EditCustomizer.Core.csproj" />
+    <Project Path="src/EditCustomizer.Launcher/EditCustomizer.Launcher.csproj" />
+    <Project Path="src/EditCustomizer/EditCustomizer.csproj" />
+    <Project Path="src/EditCustomizer.Tests/EditCustomizer.Tests.csproj" />
+  </Folder>
+</Solution>
